@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.focus.mybatis.dao.mediaMapper">
+    <select id="mediaByPage" resultType="com.focus.mybatis.pojo.media">
+        select * from media
+        <where>
+            <if test="type != null and type != ''">
+                and type like "%"#{type}"%"
+            </if>
+            <if test="search != null and search != ''">
+                and name like "%"#{search}"%"
+            </if>
+        </where>
+        <if test="true">
+            order by uploadTime desc
+        </if>
+        limit #{pageBegin},#{pageSize}
+    </select>
+
+<select id="mediaCount" resultType="java.lang.Integer">
+    select count(*) from media
+    <where>
+        <if test="type != null and type != ''">
+            and type like "%"#{type}"%"
+        </if>
+        <if test="search != null and search != ''">
+            and name like "%"#{search}"%"
+        </if>
+    </where>
+</select>
+
+<insert id="insertMedia" useGeneratedKeys="true" keyProperty="media.id">
+    insert into media ( name,type,size,path,uploadTime )
+    values ( #{media.name},#{media.type},#{media.size},#{media.path},#{media.uploadTime} )
+</insert>
+
+<delete id="deleteMedia">
+    delete from media where id = #{id}
+</delete>
+
+</mapper>

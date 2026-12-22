@@ -1,0 +1,14 @@
+{
+  "compilerOptions": {
+    "module": "commonjs",
+    "target": "es5",
+    "sourceMap": true
+  },
+  "include": [
+    "src/**/*",
+    "env.d.ts" // 添加这行来包含env.d.ts文件
+  ],
+  "exclude": [
+    "node_modules"
+  ]
+}

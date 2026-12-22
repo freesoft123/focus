@@ -1,0 +1,256 @@
+.el-dialog {
+  background-color: #2a2a2b !important;
+  font-family: Arial, Helvetica, sans-serif !important;
+  &__header {
+    color:#fff
+  }
+  &__title {
+    color: #fdfdfd !important;
+    font-size:16px;
+  }
+  .el-form-item {
+    padding: 0 10px;
+    margin-top:10px;
+    &__label {
+      color: #fff !important;
+      font-size:12px
+    }
+  }
+}
+
+
+//el-input
+.el-input {
+  &:hover {
+    box-shadow: 0 0 0 1px #CDD0D6 !important;
+    border-radius: 5px !important;
+  }
+  &__wrapper {
+    padding: 0 !important;
+    background-color: #36373b !important;
+    box-shadow: 0 0 0 0px var(--el-input-border-color, var(--el-border-color)) inset !important;
+    overflow: hidden !important;
+  }
+  &__inner {
+    background-color: #36373b;
+    color: hsla(0, 0%, 100%, .82) !important;
+    border-color:#36373b !important;
+    text-align: left !important;
+    padding-left: 10px !important;
+  }
+  .el-input__icon {
+    margin: 0px 5px !important;
+  }
+}
+
+//el-textarea
+.el-textarea {
+  &:hover {
+    box-shadow: 0 0 0 1px #CDD0D6 !important;
+    border-radius: 5px !important;
+  }
+  &__inner {
+    background-color: #36373b !important;
+    color: hsla(0, 0%, 100%, .82) !important;
+    box-shadow: 0 0 0 0px var(--el-input-border-color, var(--el-border-color)) inset !important;
+    border: none !important;
+    resize: none !important;
+  }
+}
+.el-input-number {
+  &__increase, &__decrease {
+    background-color: #36373b !important;
+    border-color: #36373b !important;;
+  }
+}
+.el-input-group__append {
+  background-color: #36373b !important;
+  box-shadow: 0 0 0 0px var(--el-input-border-color, var(--el-border-color)) inset !important;
+  border: 0px !important;
+}
+//el-color-picker
+.el-color-picker {
+  &__trigger {
+    width: 30px !important;
+    border: none !important;
+  }
+  &__color {
+    border: none !important;
+  }
+  &__color-inner {
+
+  }
+}
+//el-select
+.el-select {
+  &__wrapper {
+    padding: 0 !important;
+    background-color: #36373b !important;
+    box-shadow: 0 0 0 0px var(--el-input-border-color, var(--el-border-color)) inset !important;
+    overflow: hidden !important;
+    &.is-hovering:not(.is-focused) {
+      box-shadow: 0 0 0 1px #CDD0D6 !important;
+    }
+  }
+  &__selection {
+    padding-left: 5px;
+  }
+  &__placeholder {
+    color: #ffffff !important;
+  }
+  &__suffix {
+    padding-right: 5px !important;
+  }
+  .el-select-dropdown {
+    border-radius: 0;
+    border: none;
+    background-color: #27343e !important;
+    color:#bcc9d4 !important;
+    &__item {
+      background-color: #27343e !important;
+      color:#bcc9d4 !important;
+      font-size:12px !important;
+      &:hover {
+        font-weight: 300 !important;
+        background-color: rgba(0, 192, 222, .1) !important;
+        color:#fff !important;
+      }
+      &.is-selected {
+        font-weight: 300 !important;
+        background-color: rgba(0, 192, 222, .1) !important;
+        color:#fff !important;
+      }
+    }
+  }
+}
+.el-select-dropdown.is-multiple .el-select-dropdown__item.selected, .el-select-dropdown.is-multiple .el-select-dropdown__item.selected.hover {
+  background-color: initial !important;
+  color:#fff !important;
+}
+
+//el-collapse
+.el-collapse {
+  border-top: none !important;
+  border-bottom:none !important;
+}
+.el-collapse-item {
+  &__header {
+    position: relative !important;
+    padding-left: 5px !important;
+    height: 30px !important;
+    line-height: 30px !important;
+    background: transparent !important;
+    color: #fbfbfb !important;
+    font-weight: 300 !important;
+    font-size: 12px !important;
+    border-color:#282e3a !important;
+    border-bottom: 0px solid !important;
+    &.is-active {
+      color: #fff !important;
+      background-color:#2f3f62 !important;
+    }
+  }
+  &__arrow {
+    position: absolute !important;
+    right: 5px !important;
+    line-height: 30px !important;
+    color:#bcc9d4 !important;
+    &.is-active {
+      background-color:transparent !important;
+    }
+  }
+  &__content {
+    padding:0 !important;
+  }
+  &__wrap {
+    background-color: transparent !important;
+    border-bottom:none !important;
+    margin: 5px;
+  }
+  .item-flex {
+    display: -webkit-flex; /* Safari */
+    display: -ms-flexbox;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    align-items: flex-start;
+    align-content: flex-start;
+    gap: 10px;
+  }
+}
+
+//el-table
+.el-table__header,
+.el-table__header tr,
+.el-table__header th {
+  color: #ffffff;
+  background-color: transparent !important;
+}
+.el-table__body,
+.el-table__body tr,
+.el-table__body td {
+  background-color: transparent !important;
+}
+.el-table__body td {
+  border-bottom: none !important;//去除行底部白线
+}
+.el-table__body tr:hover > td {
+  background-color: #3a4659 !important;
+}
+//去除底部白线
+.el-table__inner-wrapper:before {
+  left: 0 !important;
+  bottom: 0 !important;
+  width: 100% !important;
+  height: 0px !important;
+}
+
+.el-message-box {
+  background-color: #2a2a2b !important;
+  &__title {
+    color: #ffffff !important;
+  }
+  &__content {
+    color: #ffffff !important;
+  }
+}
+
+.el-radio__label {
+  color: #ffffff !important;
+}
+
+.el-popper.is-light {
+  border: 1px solid rgba(54,55,59,0.92) !important;
+  background: rgba(54,55,59,0.92) !important;
+}
+
+.el-popper.is-light .el-popper__arrow::before {
+  background: rgba(54,55,59,0.92) !important;
+  border: 1px solid rgba(54,55,59,0.92) !important;
+}
+
+//表单验证红点位置
+.el-form-item.is-required:not(.is-no-asterisk).asterisk-left>.el-form-item__label:before {
+  display: none;
+}
+.el-form-item.is-required:not(.is-no-asterisk).asterisk-left>.el-form-item__content:after {
+  color: var(--el-color-info);
+  content: "*";
+  margin-left: 1px;
+}
+.el-form-item__error {
+  text-align: left;
+  color: var(--el-color-warning) !important;
+  opacity: 0;
+  animation:fadeOut 3s infinite alternate;
+  -webkit-animation:fadeOut 3s infinite alternate;
+  z-index: 1000;
+}
+@keyframes fadeOut {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+@-webkit-keyframes fadeOut {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}

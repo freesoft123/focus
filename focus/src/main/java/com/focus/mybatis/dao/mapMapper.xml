@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.focus.mybatis.dao.mapMapper">
+    <select id="mapByPage" resultType="com.focus.mybatis.pojo.map">
+        select * from map
+        <where>
+            <if test="search != null and search != ''">
+                and name like "%"#{search}"%"
+            </if>
+        </where>
+        <if test="true">
+            order by uploadTime desc
+        </if>
+        limit #{pageBegin},#{pageSize}
+    </select>
+
+    <select id="mapCount" resultType="java.lang.Integer">
+        select count(*) from map
+        <where>
+            <if test="search != null and search != ''">
+                and name like "%"#{search}"%"
+            </if>
+        </where>
+    </select>
+
+    <insert id="insertMap" useGeneratedKeys="true" keyProperty="map.id">
+        insert into map ( name,type,size,path,uploadTime )
+        values ( #{map.name},#{map.type},#{map.size},#{map.path},#{map.uploadTime} )
+    </insert>
+
+    <delete id="deleteMap">
+        delete from map where id = #{id}
+    </delete>
+
+</mapper>

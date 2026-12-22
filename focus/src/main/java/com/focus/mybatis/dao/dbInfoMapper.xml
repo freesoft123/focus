@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.focus.mybatis.dao.dbInfoMapper">
+    <select id="dbInfoCount" resultType="java.lang.Integer">
+        select count(*) from datasource
+        <where>
+            <if test="search != null and search != ''">
+                and name like "%"#{search}"%"
+            </if>
+        </where>
+    </select>
+    <select id="dbInfoByPage" resultType="com.focus.mybatis.pojo.dbInfo">
+        select * from datasource
+        <where>
+            <if test="search != null and search != ''">
+                and name like "%"#{search}"%"
+            </if>
+        </where>
+        <if test="true">
+            order by id desc
+        </if>
+        limit #{pageBegin},#{pageSize}
+    </select>
+    <select id="dbInfoByName" resultType="com.focus.mybatis.pojo.dbInfo">
+        select * from datasource where name = #{dbName}
+    </select>
+    <select id="dbNameList" resultType="java.lang.String">
+        select name from datasource
+    </select>
+
+    <insert id="insertDbInfo" useGeneratedKeys="true" keyProperty="dbInfo.id">
+        insert into datasource ( name,type,driver,url,username,password )
+        values ( #{dbInfo.name},#{dbInfo.type},#{dbInfo.driver},#{dbInfo.url},#{dbInfo.username},#{dbInfo.password} )
+    </insert>
+    <update id="updateDbInfo">
+        update datasource
+        set name = #{dbInfo.name},type = #{dbInfo.type},driver = #{dbInfo.driver},url = #{dbInfo.url},username = #{dbInfo.username},password = #{dbInfo.password}
+        where id = #{dbInfo.id}
+    </update>
+    <delete id="deleteDbInfo">
+        delete from datasource where id = #{ID}
+    </delete>
+</mapper>

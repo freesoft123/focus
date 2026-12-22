@@ -1,0 +1,639 @@
+<!-- 跑马灯配置 -->
+<template>
+  <el-scrollbar>
+    <div style="margin: 10px;">
+      <template v-if="activeTab==0">
+        <el-form label-width="65px"
+                 label-position="left"
+                 size="small">
+          <el-form-item label="名称">
+            <el-input @click="handleCopyName"
+                      v-model="activeObj.name"
+                      readonly>
+            </el-input>
+          </el-form-item>
+          <el-form-item label="配置">
+            <monaco-editor v-model="configure"
+                           :options="monacoOption"
+                           :height="180"></monaco-editor>
+          </el-form-item>
+          <el-form-item label="位置">
+            <div class="flex">
+              <el-input-number controls-position="right" style="width:calc(50% - 15px);"
+                               v-model="activeComponent.left"></el-input-number>
+              &nbsp;&nbsp;&nbsp;X&nbsp;&nbsp;&nbsp;
+              <el-input-number controls-position="right" style="width:calc(50% - 15px);"
+                               v-model="activeComponent.top"></el-input-number>
+            </div>
+          </el-form-item>
+          <el-form-item label="尺寸">
+            <div class="flex">
+              <el-input-number controls-position="right" style="width:calc(50% - 15px);"
+                               v-model="activeComponent.width"></el-input-number>
+              &nbsp;&nbsp;&nbsp;X&nbsp;&nbsp;&nbsp;
+              <el-input-number controls-position="right" style="width:calc(50% - 15px);"
+                               v-model="activeComponent.height"></el-input-number>
+            </div>
+          </el-form-item>
+          <el-form-item label="进入动画">
+            <div class="flex">
+              <el-select   filterable
+                           allow-create
+                           :teleported="false"
+                           v-model="activeComponent.animated"
+                           style="width:calc(50% - 20px);">
+                <el-option
+                    v-for="item in animatedOption"
+                    :key="item.value"
+                    :label="item.label"
+                    :value="item.value"
+                    :disabled="item.disabled"
+                />
+              </el-select>
+              <div style="width:calc(50% - 20px);">
+                <a href="https://www.dowebok.com/demo/2014/98/"
+                   target="_blank">查看动画类型</a>
+              </div>
+            </div>
+          </el-form-item>
+          <el-form-item label="字体">
+            <el-input v-model="activeComponent.fontFamily"
+                      placeholder="输入字体库的url">
+            </el-input>
+          </el-form-item>
+          <el-form-item label="透视">
+            <el-slider v-model="activeComponent.perspective"
+                       :max="1000"
+                       :min="0"
+                       size="small"></el-slider>
+          </el-form-item>
+          <el-form-item label="透明度">
+            <el-slider :step="0.1"
+                       v-model="activeComponent.opacity"
+                       :max="1"
+                       size="small"></el-slider>
+          </el-form-item>
+          <el-form-item label="缩放">
+            <el-slider v-model="activeComponent.scale"
+                       :min="0.1"
+                       :max="10"
+                       size="small"></el-slider>
+          </el-form-item>
+          <el-form-item label="X旋转度">
+            <el-slider v-model="activeComponent.rotateX"
+                       :min="-360"
+                       :max="360"
+                       size="small"></el-slider>
+          </el-form-item>
+          <el-form-item label="Y旋转度">
+            <el-slider v-model="activeComponent.rotateY"
+                       :min="-360"
+                       :max="360"
+                       size="small"></el-slider>
+          </el-form-item>
+          <el-form-item label="Z旋转度">
+            <el-slider v-model="activeComponent.rotateZ"
+                       :min="-360"
+                       :max="360"
+                       size="small"></el-slider>
+          </el-form-item>
+        </el-form>
+      </template>
+      <template v-else-if="activeTab==1">
+        <el-form label-width="65px"
+                 label-position="left"
+                 size="small">
+          <el-form-item label="字体风格">
+            <el-select   filterable
+                         allow-create
+                         :teleported="false"
+                         v-model="activeOption['font-style']">
+              <el-option
+                  v-for="item in textFontStyleOption"
+                  :key="item.value"
+                  :label="item.label"
+                  :value="item.value"
+                  :disabled="item.disabled"
+              />
+            </el-select>
+          </el-form-item>
+          <el-form-item label="字体大小">
+            <el-select   filterable
+                         allow-create
+                         :teleported="false"
+                         v-model="activeOption['font-size']">
+              <el-option
+                  v-for="item in textFontSizeOption"
+                  :key="item.value"
+                  :label="item.label"
+                  :value="item.value"
+                  :disabled="item.disabled"
+              />
+            </el-select>
+          </el-form-item>
+          <el-form-item label="字体粗细">
+            <el-select   filterable
+                         allow-create
+                         :teleported="false"
+                         v-model="activeOption['font-weight']">
+              <el-option
+                  v-for="item in textFontWeightOption"
+                  :key="item.value"
+                  :label="item.label"
+                  :value="item.value"
+                  :disabled="item.disabled"
+              />
+            </el-select>
+          </el-form-item>
+          <el-form-item label="字体颜色">
+            <el-input clearable placeholder="请选择字体颜色"
+                      v-model="activeOption['color']">
+              <template #append>
+                <el-color-picker show-alpha color-format="rgb" v-model="activeOption['color']" />
+              </template>
+            </el-input>
+          </el-form-item>
+          <el-form-item label="背景颜色">
+            <el-input clearable placeholder="请选择字体颜色"
+                      v-model="activeOption['background-color']">
+              <template #append>
+                <el-color-picker show-alpha color-format="rgb" v-model="activeOption['background-color']" />
+              </template>
+            </el-input>
+          </el-form-item>
+          <el-form-item label="滚动周期">
+            <el-input clearable placeholder="请输入滚动周期"
+                      v-model="activeComponent.scrollTime">
+            </el-input>
+          </el-form-item>
+        </el-form>
+      </template>
+      <template v-else-if="activeTab==2">
+        <el-form label-width="65px"
+                 label-position="left"
+                 size="small"
+                 class="flex">
+          <el-form-item label="数据类型">
+            <el-select   filterable
+                         allow-create
+                         placeholder="请选择数据类型"
+                         :teleported="false"
+                         v-model="activeObj.dataType"
+                         style="width: 130px">
+              <el-option
+                  v-for="item in dataTypeOption"
+                  :key="item.value"
+                  :label="item.label"
+                  :value="item.value"
+                  :disabled="item.disabled"
+              />
+            </el-select>
+          </el-form-item>
+          <el-form-item label="刷新周期" v-if="isApiSqlWs">
+            <el-input  v-model="activeObj.updateTime"
+                       style="width: 130px">
+            </el-input>
+          </el-form-item>
+        </el-form>
+        <el-form label-width="65px"
+                 label-position="left"
+                 size="small">
+          <template v-if="isStatic">
+            <el-form-item label="数据值">
+              <div class="monaco-input-wrapper">
+                <el-input   v-model="configureData"
+                            type="textarea"
+                            :rows="10"></el-input>
+                <el-tooltip class="monaco-tooltip" placement="bottom-start">
+                  <template #content> 编辑 </template>
+                  <i class="monaco-input-icon iconFamily icon-edit" @click.stop="handleEditClick('数据值', 'data')"></i>
+                </el-tooltip>
+              </div>
+            </el-form-item>
+          </template>
+          <template v-else-if="isApi">
+            <el-form-item label="请求方式">
+              <el-select   filterable
+                           allow-create
+                           placeholder="请选择请求方式"
+                           :teleported="false"
+                           v-model="activeObj.requestMethod"
+                           style="width: 130px">
+                <el-option
+                    v-for="item in requestMethodOption"
+                    :key="item.value"
+                    :label="item.label"
+                    :value="item.value"
+                    :disabled="item.disabled"
+                />
+              </el-select>
+            </el-form-item>
+            <el-form-item label="请求地址">
+              <el-input   v-model="activeObj.httpUrl">
+              </el-input>
+            </el-form-item>
+            <el-form-item label="请求头">
+              <div class="monaco-input-wrapper">
+                <el-input   v-model="requestHeader"
+                            type="textarea"
+                            :rows="5"></el-input>
+                <el-tooltip class="monaco-tooltip" placement="bottom-start">
+                  <template #content> 编辑 </template>
+                  <i class="monaco-input-icon iconFamily icon-edit" @click.stop="handleEditClick('请求头', 'requestHeader')"></i>
+                </el-tooltip>
+              </div>
+            </el-form-item>
+            <el-form-item label="请求参数" v-if="isGetDelete">
+              <div class="monaco-input-wrapper">
+                <el-input   v-model="requestParams"
+                            type="textarea"
+                            :rows="5"></el-input>
+                <el-tooltip class="monaco-tooltip" placement="bottom-start">
+                  <template #content> 编辑 </template>
+                  <i class="monaco-input-icon iconFamily icon-edit" @click.stop="handleEditClick('请求参数', 'requestParams')"></i>
+                </el-tooltip>
+              </div>
+            </el-form-item>
+            <el-form-item label="请求数据" v-else-if="isPostPut">
+              <div class="monaco-input-wrapper">
+                <el-input   v-model="requestData"
+                            type="textarea"
+                            :rows="5"></el-input>
+                <el-tooltip class="monaco-tooltip" placement="bottom-start">
+                  <template #content> 编辑 </template>
+                  <i class="monaco-input-icon iconFamily icon-edit" @click.stop="handleEditClick('请求数据', 'requestData')"></i>
+                </el-tooltip>
+              </div>
+            </el-form-item>
+          </template>
+          <template v-else-if="isSql">
+            <el-form-item label="数据源">
+              <el-select   filterable
+                           allow-create
+                           placeholder="请选择数据源"
+                           :teleported="false"
+                           v-model="activeObj.dbName"
+                           style="width: 130px"
+                           @change="handleSelectChange">
+                <el-option
+                    v-for="item in dataSourceOption"
+                    :key="item.value"
+                    :label="item.label"
+                    :value="item.value"
+                    :disabled="item.disabled"
+                />
+              </el-select>
+            </el-form-item>
+            <el-form-item label="请求地址">
+              <el-input   v-model="activeObj.sqlUrl">
+              </el-input>
+            </el-form-item>
+            <el-form-item label="SQL语句">
+              <div class="monaco-input-wrapper">
+                <el-input   v-model="sqlQuery"
+                            type="textarea"
+                            :rows="5"></el-input>
+                <el-tooltip class="monaco-tooltip" placement="bottom-start">
+                  <template #content> 编辑 </template>
+                  <i class="monaco-input-icon iconFamily icon-edit" @click.stop="handleEditClick('SQL语句', 'sqlQuery')"></i>
+                </el-tooltip>
+              </div>
+            </el-form-item>
+          </template>
+          <template v-else-if="isWs">
+            <el-form-item label="请求地址">
+              <el-input   v-model="activeObj.wsUrl">
+              </el-input>
+            </el-form-item>
+            <el-form-item label="请求参数">
+              <div class="monaco-input-wrapper">
+                <el-input   v-model="requestParams"
+                            type="textarea"
+                            :rows="5"></el-input>
+                <el-tooltip class="monaco-tooltip" placement="bottom-start">
+                  <template #content> 编辑 </template>
+                  <i class="monaco-input-icon iconFamily icon-edit" @click.stop="handleEditClick('请求参数', 'requestParams')"></i>
+                </el-tooltip>
+              </div>
+            </el-form-item>
+          </template>
+          <template v-else-if="isMqtt">
+            <el-form-item label="请求地址">
+              <el-input   v-model="activeObj.mqttUrl">
+              </el-input>
+            </el-form-item>
+            <el-form-item label="请求配置">
+              <div class="monaco-input-wrapper">
+                <el-input   v-model="mqttConfig"
+                            type="textarea"
+                            :rows="10"></el-input>
+                <el-tooltip class="monaco-tooltip" placement="bottom-start">
+                  <template #content> 编辑 </template>
+                  <i class="monaco-input-icon iconFamily icon-edit" @click.stop="handleEditClick('请求配置', 'mqttConfig')"></i>
+                </el-tooltip>
+              </div>
+            </el-form-item>
+          </template>
+          <el-form-item label="过滤器">
+            <div class="monaco-input-wrapper">
+              <el-input   v-model="dataFilter"
+                          type="textarea"
+                          :rows="10"></el-input>
+              <el-tooltip class="monaco-tooltip" placement="bottom-start">
+                <template #content> 编辑 </template>
+                <i class="monaco-input-icon iconFamily icon-edit" @click.stop="handleEditClick('过滤器', 'dataFilter')"></i>
+              </el-tooltip>
+            </div>
+          </el-form-item>
+        </el-form>
+      </template>
+      <template v-else-if="activeTab==3">
+        <el-form label-width="65px"
+                 label-position="left"
+                 size="small">
+          <el-form-item label="鼠标单击">
+            <div class="monaco-input-wrapper">
+              <el-input   v-model="activeComponent.Click"
+                          type="textarea"
+                          :rows="5"></el-input>
+              <el-tooltip class="monaco-tooltip" placement="bottom-start">
+                <template #content> 编辑 </template>
+                <i class="monaco-input-icon iconFamily icon-edit" @click.stop="handleEditClick('鼠标单击', 'Click')"></i>
+              </el-tooltip>
+            </div>
+          </el-form-item>
+          <el-form-item label="鼠标双击">
+            <div class="monaco-input-wrapper">
+              <el-input   v-model="activeComponent.DblClick"
+                          type="textarea"
+                          :rows="5"></el-input>
+              <el-tooltip class="monaco-tooltip" placement="bottom-start">
+                <template #content> 编辑 </template>
+                <i class="monaco-input-icon iconFamily icon-edit" @click.stop="handleEditClick('鼠标双击', 'DblClick')"></i>
+              </el-tooltip>
+            </div>
+          </el-form-item>
+          <el-form-item label="鼠标移入">
+            <div class="monaco-input-wrapper">
+              <el-input   v-model="activeComponent.MouseEnter"
+                          type="textarea"
+                          :rows="5"></el-input>
+              <el-tooltip class="monaco-tooltip" placement="bottom-start">
+                <template #content> 编辑 </template>
+                <i class="monaco-input-icon iconFamily icon-edit" @click.stop="handleEditClick('鼠标移入', 'MouseEnter')"></i>
+              </el-tooltip>
+            </div>
+          </el-form-item>
+          <el-form-item label="鼠标移出">
+            <div class="monaco-input-wrapper">
+              <el-input   v-model="activeComponent.MouseLeave"
+                          type="textarea"
+                          :rows="5"></el-input>
+              <el-tooltip class="monaco-tooltip" placement="bottom-start">
+                <template #content> 编辑 </template>
+                <i class="monaco-input-icon iconFamily icon-edit" @click.stop="handleEditClick('鼠标移出', 'MouseLeave')"></i>
+              </el-tooltip>
+            </div>
+          </el-form-item>
+        </el-form>
+      </template>
+    </div>
+  </el-scrollbar>
+</template>
+
+<script>
+import MonacoEditor from '@dangojs/vue3-monaco';
+import beautifier from '@/assets/js/utils/json-beautifier';
+import httpRequest from "@/assets/js/axios/axios";
+export default {
+  name: "marqueeOption",
+  inject: ["contain"],
+  data () {
+    return {
+      //编辑器配置
+      monacoOption: {
+        theme: 'vs-dark',
+        readOnly: false,
+        minimap: {
+          enabled: false,
+        },
+        fontSize: 13,
+        fullScreen: true,
+        automaticLayout: true, // 自动布局
+        foldingStrategy: 'indentation', // 代码可分小段折叠
+        autoClosingBrackets: 'always',
+        folding: true,
+      },
+      dbList: [],//数据库列表
+      animatedOption: ['flash', 'pulse', 'rubberBand', 'shake', 'swing', 'tada', 'wobble',
+                       'bounce', 'bounceIn', 'bounceInDown', 'bounceInLeft', 'bounceInRight', 'bounceInUp',
+                       'fadeIn', 'fadeInUp', 'fadeInDown', 'fadeInDownBig', 'fadeInLeft', 'fadeInLeftBig', 'fadeInRight', 'fadeInRightBig', 'fadeInUpBig',
+                       'flip', 'flipInX', 'flipInY', 'lightSpeedIn',
+                       'rotateIn', 'rotateInDownLeft', 'rotateInDownRight', 'rotateInUpLeft', 'rotateInUpRight',
+                       'slideInDown', 'slideInLeft', 'slideInRight', 'hinge', 'rollIn'].map(ele => { return { label: ele, value: ele } }),
+      dataTypeOption: [{ label: '静态数据', value: 0 }, { label: 'API接口数据', value: 1 }, { label: 'SQL数据库数据', value: 2 }, { label: 'WebScoket数据', value: 3 }, { label: 'MQTT数据', value: 4 }],
+      requestMethodOption: [{ label: 'GET', value: 'get' }, { label: 'DELETE', value: 'delete' }, { label: 'POST', value: 'post' }, { label: 'PUT', value: 'put' }],
+      textFontSizeOption: ['xx-small', 'x-small', 'small', 'medium', 'large', 'x-large', 'xx-large', '10px', '12px', '14px', '16px', '18px', '20px', '22px', '24px', '26px', '28px', '30px', '32px','34px', '36px', '38px', '40px', '42px', '44px', '46px', '48px', '50px', '52px', '54px', '56px', '58px', '60px', '62px', '64px', '66px', '68px', '70px', '72px'].map(ele => { return { label: ele, value: ele } }),
+      textFontStyleOption: ['normal', 'italic', 'oblique', 'inherit'].map(ele => { return { label: ele, value: ele } }),
+      textFontWeightOption: ['normal', 'bold', 'bolder', 'lighter', 'inherit', '100', '200', '300', '400', '500', '600', '700', '800', '900'].map(ele => { return { label: ele, value: ele } })
+    }
+  },
+  components: { MonacoEditor },
+  created () {
+    this.initDbList();
+  },
+  computed: {
+    activeTab() {
+      return this.contain.activeTab;
+    },
+    configure() {
+      return beautifier(this.contain.activeObj);
+    },
+    dataFilter() {
+      return this.contain.activeObj.dataFilter;
+    },
+    configureData() {
+      return beautifier(this.contain.activeObj.data);
+    },
+    requestHeader() {
+      return beautifier(this.contain.activeObj.requestHeader);
+    },
+    requestParams() {
+      return beautifier(this.contain.activeObj.requestParams);
+    },
+    requestData() {
+      return beautifier(this.contain.activeObj.requestData);
+    },
+    mqttConfig() {
+      return beautifier(this.contain.activeObj.mqttConfig);
+    },
+    sqlQuery() {
+      return this.contain.activeObj.sqlQuery;
+    },
+    activeObj () {
+      return this.contain.activeObj || {}
+    },
+    activeComponent () {
+      return this.contain.activeObj.component || {}
+    },
+    activeOption () {
+      return this.contain.activeObj.option || {}
+    },
+    dataSourceOption () {
+      return this.dbList.map(ele => { return { label: ele, value: ele } });
+    },
+    isStatic () {
+      return this.contain.activeObj.dataType == 0;
+    },
+    isApi () {
+      return this.contain.activeObj.dataType == 1;
+    },
+    isSql () {
+      return this.contain.activeObj.dataType == 2;
+    },
+    isWs () {
+      return this.contain.activeObj.dataType === 3;
+    },
+    isMqtt () {
+      return this.contain.activeObj.dataType == 4;
+    },
+    isApiSqlWs () {
+      return this.contain.activeObj.dataType == 1 || this.contain.activeObj.dataType == 2 || this.contain.activeObj.dataType === 3;
+    },
+    isGetDelete () {
+      return  ['get', 'delete'].includes(this.contain.activeObj.requestMethod);
+    },
+    isPostPut () {
+      return  ['post', 'put'].includes(this.contain.activeObj.requestMethod);
+    }
+  },
+  methods: {
+    initDbList() {
+      httpRequest({
+        url: '/getDbName',
+        method: 'get'
+      }).then(res => {
+        const data = res.data;
+        this.dbList = data;
+      }).catch(err => {
+        console.log(err);
+      });
+    },
+    handleSelectChange() {
+      const params = {
+        dbName: this.contain.activeObj.dbName
+      }
+      httpRequest({
+        url: '/getDbInfoByName',
+        method: 'get',
+        params: params
+      }).then(res => {
+        const data = res.data;
+        this.contain.activeObj.dbInfo = data;
+      }).catch(err => {
+        console.log(err);
+      });
+    },
+    handleCopyIndex () {
+      if('clipboard' in navigator) {
+        navigator.clipboard
+            .writeText(this.activeObj.index)
+            .then(() => {
+              this.$message.success('复制成功!')
+            }).catch(() => {
+          this.$message.error('复制失败!')
+        });
+      } else {
+        new Promise((res,rej) => {
+          let textArea = document.createElement('textarea');
+          document.body.appendChild(textArea);
+          textArea.value = this.activeObj.index;
+          textArea.focus();
+          textArea.select();
+          document.execCommand('copy') ? res({}) : rej();
+          textArea.remove();
+        }).then(() => {
+          this.$message.success('复制成功!')
+        }).catch(() => {
+          this.$message.error('复制失败!')
+        });
+      }
+    },
+    handleCopyName () {
+      if('clipboard' in navigator) {
+        navigator.clipboard
+            .writeText(this.activeObj.name)
+            .then(() => {
+              this.$message.success('复制成功!')
+            }).catch(() => {
+          this.$message.error('复制失败!')
+        });
+      } else {
+        new Promise((res,rej) => {
+          let textArea = document.createElement('textarea');
+          document.body.appendChild(textArea);
+          textArea.value = this.activeObj.name;
+          textArea.focus();
+          textArea.select();
+          document.execCommand('copy') ? res({}) : rej();
+          textArea.remove();
+        }).then(() => {
+          this.$message.success('复制成功!')
+        }).catch(() => {
+          this.$message.error('复制失败!')
+        });
+      }
+    },
+    handleEditClick(title, variable) {
+      this.contain.$refs.editor.handleShow(title, variable);
+    }
+  }
+}
+</script>
+
+<style lang="scss" scoped>
+:deep(.el-form-item__label) {
+  color: #bcc8d5;
+}
+:deep(.el-textarea) {
+  &:hover {
+    box-shadow: 0 0 0 0px var(--el-input-border-color, var(--el-border-color)) inset !important;
+    border-radius: 5px !important;
+  }
+  &__inner {
+    background-color: #1d1e1f !important;
+    color: hsla(0, 0%, 100%, .82) !important;
+    box-shadow: 0 0 0 0px var(--el-input-border-color, var(--el-border-color)) inset !important;
+    border: none !important;
+    resize: none !important;
+    font-family: "Courier New";
+    font-weight: bold;
+    font-size: 14px;
+  }
+}
+.monaco-input-wrapper {
+  position: relative;
+  display: inline-block;
+  width: 100%;
+  .monaco-input-icon {
+    position: absolute;
+    top: 10px;
+    right: 10px; /* 根据图标大小和位置调整 */
+    transform: translateY(-50%);
+    cursor: pointer;
+    color: #c0c4cc; /* 图标颜色，可以根据需要调整 */
+    font-size: 16px; /* 图标大小，可以根据需要调整 */
+    &:hover {
+      color: #909399; /* 图标悬停时的颜色，可以根据需要调整 */
+    }
+  }
+}
+.flex {
+  text-align: center;
+  width: 100%;
+  display: -webkit-flex;
+  display: -ms-flexbox;
+  display:flex;
+  gap: 5px;
+}
+</style>

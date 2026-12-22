@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.focus.mybatis.dao.componentMapper">
+    <select id="componentByPage" resultType="com.focus.mybatis.pojo.component">
+        select * from component
+        <where>
+            <if test="search != null and search != ''">
+                and name like "%"#{search}"%"
+            </if>
+        </where>
+        <if test="true">
+            order by uploadTime desc
+        </if>
+        limit #{pageBegin},#{pageSize}
+    </select>
+
+    <select id="componentCount" resultType="java.lang.Integer">
+        select count(*) from component
+        <where>
+            <if test="search != null and search != ''">
+                and name like "%"#{search}"%"
+            </if>
+        </where>
+    </select>
+
+    <insert id="insertComponent" useGeneratedKeys="true" keyProperty="component.id">
+        insert into component ( name,type,size,path,uploadTime )
+        values ( #{component.name},#{component.type},#{component.size},#{component.path},#{component.uploadTime} )
+    </insert>
+
+    <update id="updateComponent">
+        update component
+        set name = #{component.name},type = #{component.type},size = #{component.size},path = #{component.path},uploadTime = #{component.uploadTime}
+        where id = #{component.id}
+    </update>
+
+    <delete id="deleteComponent">
+        delete from component where id = #{id}
+    </delete>
+
+</mapper>

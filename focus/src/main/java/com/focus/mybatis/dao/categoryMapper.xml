@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.focus.mybatis.dao.categoryMapper">
+    <insert id="insertCategory" useGeneratedKeys="true" keyProperty="screenCategory.id">
+        insert into screen_category ( name,category )
+        values ( #{screenCategory.name},#{screenCategory.category} )
+    </insert>
+    <update id="createTable" parameterType="String">
+        create table if not exists ${tableName} (
+                                      id            bigint auto_increment primary key,
+                                      title         varchar(100)  null comment '大屏标题',
+                                      info          varchar(1024) null comment '大屏简介',
+                                      backgroundUrl varchar(512)  null comment '大屏背景',
+                                      status        int           null comment '发布状态',
+                                      createAuthor  varchar(255)  null comment '创建人',
+                                      createTime    datetime      null comment '创建时间',
+                                      updateAuthor  varchar(255)  null comment '更新人',
+                                      updateTime    datetime      null comment '更新时间',
+                                      locked        int           null comment '锁屏状态',
+                                      password      varchar(255)  null comment '密码',
+                                      config        longtext      null comment '大屏配置',
+                                      component     longtext      null comment '大屏组件'
+        )
+    </update>
+    <delete id="deleteCategory">
+        delete from screen_category where id = #{categoryID}
+    </delete>
+    <update id="dropTable">
+        drop table if exists ${tableName}
+    </update>
+
+    <update id="updateCategory">
+        update screen_category
+        set name = #{screenCategory.name},category = #{screenCategory.category}
+        where id = #{screenCategory.id}
+    </update>
+
+    <update id="updateTableName" parameterType="String">
+      alter table ${oldTableName} rename to ${newTableName}
+    </update>
+</mapper>

@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.focus.mybatis.dao.screenMapper">
+
+    <select id="screenByPage" resultType="com.focus.mybatis.pojo.screenInfo">
+        select * from ${screenCategory}
+            <where>
+                <if test="search != null and search != ''">
+                    and title like "%"#{search}"%"
+                </if>
+            </where>
+            <if test="true">
+                order by id desc
+            </if>
+            limit #{pageBegin},#{pageSize}
+    </select>
+    <select id="getScreenCategory" resultType="com.focus.mybatis.pojo.screenCategory">
+        select * from screen_category
+    </select>
+    <select id="screenCount" resultType="java.lang.Integer">
+        select count(*) from ${screenCategory}
+        <where>
+            <if test="search != null and search != ''">
+                and title like "%"#{search}"%"
+            </if>
+        </where>
+    </select>
+    <select id="screenExist" resultType="java.lang.Integer">
+        select count(id) from ${screenCategory} where id = #{screenID}
+    </select>
+    <select id="CategoryExist" resultType="java.lang.Integer">
+        select count(*) from information_schema.tables where table_name = #{screenCategory} and table_schema = database()
+    </select>
+    <insert id="insertScreen" useGeneratedKeys="true" keyProperty="screen.id">
+        insert into ${screenCategory} ( title,info,backgroundUrl,status,createAuthor,createTime,updateAuthor,updateTime,locked,
+                                      <if test="screen.locked != 0 and screen.password !=''">
+                                        password,
+                                      </if>
+                                       config,component )
+                    values ( #{screen.title},#{screen.info},#{screen.backgroundUrl},#{screen.status},#{screen.createAuthor},#{screen.createTime},#{screen.updateAuthor},#{screen.updateTime},#{screen.locked},
+                             <if test="screen.locked != 0 and screen.password !=''">
+                               #{screen.password},
+                             </if>
+                             #{screen.config},#{screen.component} )
+    </insert>
+    <update id="updateScreen">
+        update ${screenCategory}
+        set title = #{screen.title},info = #{screen.info},backgroundUrl = #{screen.backgroundUrl},status = #{screen.status},createAuthor = #{screen.createAuthor},createTime = #{screen.createTime},updateAuthor = #{screen.updateAuthor},updateTime = #{screen.updateTime},locked = #{screen.locked},
+            <if test="screen.locked != 0 and screen.password !=''">
+            password = #{screen.password},
+            </if>
+            config = #{screen.config},component = #{screen.component}
+        where id = #{screen.id}
+    </update>
+    <update id="updateStatus">
+        update ${screenCategory}
+        set status = #{screen.status}
+        where id = #{screen.id}
+    </update>
+    <select id="getScreen" resultType="com.focus.mybatis.pojo.screen">
+        select * from ${screenCategory} where id = #{screenID}
+    </select>
+    <delete id="deleteScreen">
+        delete from ${screenCategory} where id = #{screenID}
+    </delete>
+</mapper>
